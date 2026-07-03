@@ -1,0 +1,191 @@
+{% extends 'motorartigos/base.html' %}
+{% load static %}
+
+{% block content %}
+
+{% if termo_busca or eixo_selecionado %}
+
+<section class="container mb-5">
+    <h4 class="text-white fw-bold mb-4">
+        {% if termo_busca and eixo_selecionado %}
+            Resultados para "{{ termo_busca }}" em {{ eixo_selecionado.nome }}
+        {% elif termo_busca %}
+            Resultados para "{{ termo_busca }}"
+        {% else %}
+            Artigos de {{ eixo_selecionado.nome }}
+        {% endif %}
+    </h4>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        {% for artigo in artigos %}
+            <div class="col d-flex">
+                <a href="{% url 'artigo' artigo.id %}" class="text-decoration-none w-100">
+                    <div class="card card-custom h-100 border-0">
+                        <div class="position-relative">
+                            {% if artigo.foto %}
+                                <img src="{{ artigo.foto.url }}" class="card-img-top" alt="{{ artigo.titulo }}" style="height: 160px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top thumb-gradient"></div>
+                            {% endif %}
+                            <span class="badge position-absolute top-0 end-0 m-3 bg-primary">{{ artigo.get_nivel_display }}</span>
+                        </div>
+                        <div class="card-body d-flex flex-column justify-content-between">
+                            <div class="flex-grow-1">
+                                <small class="text-secondary d-block mb-2">🕒 {{ artigo.data_publicacao|date:"d/m/Y" }}</small>
+                                <h5 class="card-title text-white fw-bold fs-6">{{ artigo.titulo }}</h5>
+                                <p class="card-text text-secondary small">Eixo: {{ artigo.id_fk_eixo.nome }}</p>
+                            </div>
+                            <div class="card-footer d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-dark-light bg-transparent px-0">
+                                <span class="small text-white">
+                                    <span class="avatar me-1">{{ artigo.id_fk_autor.nome|slice:":2"|upper }}</span> {{ artigo.id_fk_autor.nome }}
+                                </span>
+                                <span class="text-primary-custom small fw-bold">Ler mais →</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <p class="text-white">Nenhum artigo encontrado.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% else %}
+
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="text-white fw-bold m-0">Mais recentes</h4>
+        <div>
+            <button type="button" class="btn btn-nav me-1" onclick="document.getElementById('recentesSlider').scrollBy({left: -300, behavior: 'smooth'})">‹</button>
+            <button type="button" class="btn btn-nav" onclick="document.getElementById('recentesSlider').scrollBy({left: 300, behavior: 'smooth'})">›</button>
+        </div>
+    </div>
+
+    <div id="recentesSlider" class="recentes-slider">
+        {% for artigo in artigos|slice:":8" %}
+        <div class="slide-item">
+            <a href="{% url 'artigo' artigo.id %}" class="text-decoration-none">
+                <div class="card card-custom h-100 border-0">
+                    <div class="position-relative">
+                        {% if artigo.foto %}
+                            <img src="{{ artigo.foto.url }}" class="card-img-top" alt="{{ artigo.titulo }}" style="height: 160px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top thumb-gradient"></div>
+                        {% endif %}
+                        <span class="badge position-absolute top-0 end-0 m-3 bg-primary">{{ artigo.get_nivel_display }}</span>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <small class="text-secondary d-block mb-2">🕒 {{ artigo.data_publicacao|date:"d/m/Y H:i" }}</small>
+                            <h5 class="card-title text-white fw-bold fs-6">{{ artigo.titulo }}</h5>
+                            <p class="card-text text-secondary small">Eixo: {{ artigo.id_fk_eixo.nome }}</p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-dark-light">
+                            <span class="small text-white"><span class="avatar me-1">{{ artigo.id_fk_autor.nome|slice:":2"|upper }}</span> {{ artigo.id_fk_autor.nome }}</span>
+                            <span class="text-primary-custom small fw-bold">Ler mais →</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+            <p class="text-white">Nenhum artigo encontrado.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% if django_destaque %}
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="text-white fw-bold m-0">Django</h4>
+        <a href="{% url 'index' %}?eixo={{ django_destaque.id_fk_eixo.id }}" class="btn btn-outline-django rounded-pill btn-sm px-3">Ver mais →</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <a href="{% url 'artigo' django_destaque.id %}" class="text-decoration-none">
+                <div class="django-destaque rounded overflow-hidden position-relative">
+                    {% if django_destaque.foto %}
+                        <img src="{{ django_destaque.foto.url }}" class="w-100" style="height: 420px; object-fit: cover;" alt="{{ django_destaque.titulo }}">
+                    {% else %}
+                        <div class="thumb-gradient" style="height: 420px;"></div>
+                    {% endif %}
+                    <div class="django-overlay p-4">
+                        <span class="badge bg-django mb-2">Django</span>
+                        <h3 class="text-white fw-bold">{{ django_destaque.titulo }}</h3>
+                        <small class="text-light">{{ django_destaque.data_publicacao|timesince }} atrás</small>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-lg-4 d-flex flex-column gap-3">
+            {% for artigo in django_lista %}
+            <a href="{% url 'artigo' artigo.id %}" class="text-decoration-none">
+                <div class="d-flex gap-3 django-item p-2 rounded">
+                    {% if artigo.foto %}
+                        <img src="{{ artigo.foto.url }}" style="width: 90px; height: 90px; object-fit: cover;" class="rounded flex-shrink-0" alt="{{ artigo.titulo }}">
+                    {% else %}
+                        <div class="thumb-mockup rounded flex-shrink-0" style="width: 90px; height: 90px;"></div>
+                    {% endif %}
+                    <div>
+                        <h6 class="text-white fw-bold mb-1">{{ artigo.titulo }}</h6>
+                        <small class="text-django fw-bold text-uppercase">{{ artigo.id_fk_autor.nome }}</small>
+                        <div class="text-secondary small">{{ artigo.data_publicacao|timesince }} atrás</div>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="container mb-5">
+    <h4 class="text-white fw-bold mb-4">Todos os Artigos</h4>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+        {% for artigo in artigos %}
+            <div class="col d-flex">
+                <a href="{% url 'artigo' artigo.id %}" class="text-decoration-none w-100">
+                <div class="card card-custom h-100 border-0">
+                    <div class="position-relative">
+                        {% if artigo.foto %}
+                            <img src="{{ artigo.foto.url }}" class="card-img-top" alt="{{ artigo.titulo }}" style="height: 160px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top thumb-gradient"></div>
+                        {% endif %}
+
+                        <span class="badge position-absolute top-0 end-0 m-3 bg-primary">
+                            {{ artigo.get_nivel_display }}
+                        </span>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div class="flex-grow-1"> <small class="text-secondary d-block mb-2">🕒 {{ artigo.data_publicacao|date:"d/m/Y" }}</small>
+                            <h5 class="card-title text-white fw-bold fs-6">{{ artigo.titulo }}</h5>
+                            <p class="card-text text-secondary small">
+                                Eixo: {{ artigo.id_fk_eixo.nome }}
+                            </p>
+                        </div>
+                    <div class="card-footer d-flex justify-content-between align-items-center mt-3 pt-3 border-top border-dark-light bg-transparent px-0">
+                        <span class="small text-white">
+                            <span class="avatar me-1">{{ artigo.id_fk_autor.nome|slice:":2"|upper }}</span> {{ artigo.id_fk_autor.nome }}
+                        </span>
+                        <span class="text-primary-custom small fw-bold">Ler mais →</span>
+                    </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+            <p class="text-white">Nenhum artigo encontrado.</p>
+        {% endfor %}
+    </div>
+</section>
+
+
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,46 @@
+{% load static %}
+    <nav class="navbar navbar-dark bg-dark-custom pt-4">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="{% url 'index' %}" class="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2 text-decoration-none">
+                <img src="{% static 'img/logo-pokemon.png' %}" alt="Logo Aventuras DevDjango" class="logo-icon" style="width: 42px; height: 42px; object-fit: contain;">
+                <span class="brand-text">Aventuras <span class="brand-highlight">DevDjango</span></span>
+            </a>
+            <span class="badge rounded-pill badge-status px-3 py-2">Mapeamento de Modelos Django Ativo</span>
+        </div>
+    </nav>
+
+    <header class="container my-4 text-secondary">
+        <p class="fs-5 max-w-text mb-2">Se Aventure por diversos artigos.</p>
+        <p class="fst-italic text-secondary max-w-text" style="font-size: 0.9rem; opacity: 0.75;">
+            "O temor do Senhor é o princípio da sabedoria." — Provérbios 9:10
+        </p>
+    </header>
+
+    {% if request.resolver_match.url_name == 'index' %}
+
+    <section class="container mb-5">
+        <form method="GET" action="{% url 'index' %}">
+            <div class="search-box p-3 rounded d-flex align-items-center">
+                <span class="text-secondary me-2">🔍</span>
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ termo_busca|default:'' }}"
+                    class="form-control bg-transparent border-0 text-white shadow-none"
+                    placeholder="Pesquisar artigos por título, autor ou tecnologia (ex: javascript, n8n, dados)..."
+                >
+            </div>
+        </form>
+    </section>
+
+    <section class="container mb-5">
+        <h5 class="text-white fw-bold mb-3">Eixos de Tecnologia</h5>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'index' %}" class="btn btn-filter {% if not eixo_selecionado and not request.GET.q %}active{% endif %}">Todos os artigos</a>
+            {% for eixo in todos_eixos %}
+                <a href="{% url 'index' %}?eixo={{ eixo.id }}" class="btn btn-filter {% if eixo_selecionado.id == eixo.id %}active{% endif %}">{{ eixo.nome }}</a>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% endif %}
